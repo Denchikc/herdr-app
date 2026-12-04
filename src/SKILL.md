@@ -171,6 +171,10 @@ those files or the generated guide. The app rewrites them on start.
   that same color to round each pane. The focus line and program fill follow
   the curve. A lone pane still rounds when its frame is hidden.
   An enclosing container cover takes precedence.
+- On Windows, add a `block` with `"content": { "browser": "about:blank" }`
+  to the window layout to show a WebView2 browser. Type an address in its
+  toolbar and press Enter. The page uses the app home's `webview2` profile.
+  Use an OS screenshot to verify the page rendered by WebView2.
 - Herdr (`main`) offers Pane gaps, Sidebar button, Space marks and Helpers
   in Settings > Look.
   Pane gaps can be off or 4, 8 or 12 pixels. The sidebar button can fold

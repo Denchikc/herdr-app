@@ -50,6 +50,21 @@
       ]
     },
     {
+      "name": "WebView2 Rust bindings and callback macros",
+      "source": "https://github.com/wravery/webview2-rs/tree/edc2caf886175ccaebe86078c9cfe1ae2a187328",
+      "files": [
+        "licenses/WebView2-rs-MIT.txt"
+      ]
+    },
+    {
+      "name": "Microsoft WebView2 SDK 1.0.3800.47 (static Windows loader)",
+      "source": "https://www.nuget.org/packages/Microsoft.Web.WebView2/1.0.3800.47",
+      "files": [
+        "licenses/WebView2-SDK-LICENSE.txt",
+        "licenses/WebView2-SDK-NOTICE.txt"
+      ]
+    },
+    {
       "name": "gpui-kit shell (origin of crates/herdr-shell)",
       "source": "https://github.com/longbridge/gpui-kit/tree/1ccf011/crates/shell",
       "files": [

@@ -271,6 +271,8 @@ A layout is a tree of nodes. Four types:
   to navigate. Bare domains use HTTPS and bare localhost or IP addresses
   use HTTP. `Reload` refreshes the current page and `Close` releases it.
   The browser hides with its layout block or while an app overlay is open.
+  Browser data uses the app home's `webview2` profile. Use an OS screenshot
+  to capture the page rendered by WebView2.
   Optionally include `mod` and `props` in `content` as a fallback for older
   Herdr builds.
 - `row` / `column`: children side by side / stacked.
