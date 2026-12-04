@@ -36,6 +36,7 @@ jobs:
             ~/.cargo/git/db
             target
           key: personal-windows-${{ env.RUST_TOOLCHAIN }}-zig${{ env.ZIG_VERSION }}-${{ hashFiles('Cargo.lock', 'Cargo.toml', 'vendor/**', 'crates/**', '.github/workflows/personal-windows.yml') }}
+          restore-keys: personal-windows-${{ env.RUST_TOOLCHAIN }}-zig${{ env.ZIG_VERSION }}-
       - run: scripts/ci-sources restore
         shell: bash
       - run: cargo build --release --locked -p herdr-app

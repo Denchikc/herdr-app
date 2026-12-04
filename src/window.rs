@@ -1,10 +1,11 @@
 //! The window. The chrome (`layouts/<name>.json`) is a tree of the locked
 //! primitives; a `{ "tab": "active" }` block shows the selected
-//! tab's terminals as it arranges them. Every visible part that isn't a
-//! terminal is a mod. Commands (commands.rs) are the one way to change
+//! tab's terminals as it arranges them. Mods supply most of the surrounding
+//! interface. Commands (commands.rs) are the one way to change
 //! anything: keys, mods, menus and agents all run them.
 
 use crate::hc::Core;
+mod browser;
 mod corners;
 mod floats;
 mod movable;
@@ -477,6 +478,7 @@ pub struct AppWindow {
     model: Model,
     /// Terminal views by block id (panes and chrome terminal blocks).
     terms: HashMap<String, Term>,
+    browsers: HashMap<String, browser::Pane>,
     /// Mod copies by slot (block id, `<stack>#header`, or `overlay:<id>`).
     copies: HashMap<String, Copy>,
     overlays: Vec<Overlay>,
@@ -615,6 +617,7 @@ impl AppWindow {
             divider_window_hovered: true,
             model: Model::default(),
             terms: HashMap::new(),
+            browsers: HashMap::new(),
             copies: HashMap::new(),
             overlays: Vec::new(),
             toast_scroll: ScrollHandle::new(),
@@ -1183,6 +1186,9 @@ impl AppWindow {
     /// broken), with the person's clicks on it.
     fn load_layout(&mut self, name: &str) {
         self.reset_divider_interaction();
+        if name != self.layout_name {
+            self.browsers.clear();
+        }
         self.layout_name = name.to_owned();
         self.failed_link_enrollments.clear();
         self.written_layout.clear();
@@ -5103,6 +5109,7 @@ impl AppWindow {
                 None => div().into_any_element(),
             },
             Content::Mod { .. } => self.render_slot(&n.id, cx),
+            Content::Browser { .. } => self.render_browser(&n.id, cx),
             Content::Agent { .. } => match self.shown_agent() {
                 Some(addr) => match self.agent_view(&n.id, &addr) {
                     Some(t) => div().size_full().child(shown_terminal(&t.view, cx)).into_any_element(),
@@ -6189,6 +6196,7 @@ impl Render for AppWindow {
         let mut rendered_dividers = HashSet::new();
         let background = c("background");
         let scope = corners::Scope::root(self.chrome.window_blur, background);
+        self.prepare_browsers(window, cx);
         let tree = self.render_node(self.shown_chrome(), &focused, None, scope, &mut rendered_dividers, cx);
         let tree = self.window_frame(tree, window, cx);
         let overlays = self.render_overlays(window.viewport_size(), &mut rendered_dividers, cx);
@@ -6253,7 +6261,12 @@ impl Render for AppWindow {
                     }
                 }
             }))
-            .capture_any_mouse_down(cx.listener(|this, ev: &MouseDownEvent, _, _| this.pointer = ev.position))
+            .capture_any_mouse_down(cx.listener(|this, ev: &MouseDownEvent, window, _| {
+                this.pointer = ev.position;
+                if !this.browsers.is_empty() {
+                    crate::webview::focus_host(window);
+                }
+            }))
             .on_mouse_move(cx.listener(|this, ev: &MouseMoveEvent, window, cx| {
                 this.drag_window(ev, window);
                 if this.drag.is_none() {
@@ -6275,6 +6288,7 @@ impl Render for AppWindow {
             }))
             .child(tree)
             .children(overlays)
+            .children(self.browser_tracker(cx))
             .children(tracker)
             .children(win_tracker)
             .child(pane_drag)

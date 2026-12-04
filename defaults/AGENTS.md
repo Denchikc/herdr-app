@@ -266,6 +266,13 @@ A layout is a tree of nodes. Four types:
   shows one terminal at full size. It shows the agent chosen by `agent.focus`,
   `agent.select`, `agent.next` or `agent.prev`. Otherwise it shows the focused
   pane's agent or the first agent in navigation order.
+- On Windows, a `block` in the window layout can show a native WebView2
+  browser with `"content": { "browser": "about:blank" }`. Use `Go` or Enter
+  to navigate. Bare domains use HTTPS and bare localhost or IP addresses
+  use HTTP. `Reload` refreshes the current page and `Close` releases it.
+  The browser hides with its layout block or while an app overlay is open.
+  Optionally include `mod` and `props` in `content` as a fallback for older
+  Herdr builds.
 - `row` / `column`: children side by side / stacked.
 - `stack`: shows one child (`"active": "<child id>"`), with an optional
   `"header"` (a mod that draws tabs, or `"tabs"` for a plain built-in strip).

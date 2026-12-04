@@ -15,6 +15,14 @@ pub(crate) use option_sets::Projection;
 #[serde(untagged)]
 pub enum Content {
     Terminal { terminal: String },
+    /// A native browser in the window layout, with an optional mod for older apps.
+    Browser {
+        browser: String,
+        #[serde(default, rename = "mod", skip_serializing_if = "Option::is_none")]
+        fallback_mod: Option<String>,
+        #[serde(default, skip_serializing_if = "Value::is_null")]
+        props: Value,
+    },
     Mod {
         #[serde(rename = "mod")]
         name: String,
@@ -1095,6 +1103,18 @@ mod tests {
         assert_eq!((n.floating[0].edge, n.floating[0].align), (Edge::Left, Align::Center));
         let back: Node = serde_json::from_str(&serde_json::to_string(&n).unwrap()).unwrap();
         assert_eq!(back, n);
+    }
+
+    #[test]
+    fn browser_block_round_trips_with_legacy_mod_fallback() {
+        let json = serde_json::json!({
+            "id": "browser",
+            "type": "block",
+            "content": { "browser": "about:blank", "mod": "old-app", "props": { "role": "unsupported" } }
+        });
+        let node = serde_json::from_value::<Node>(json.clone()).unwrap();
+        assert!(matches!(node.content(), Some(Content::Browser { browser, .. }) if browser == "about:blank"));
+        assert_eq!(serde_json::to_value(node).unwrap(), json);
     }
 
     fn term(id: &str) -> Node {
